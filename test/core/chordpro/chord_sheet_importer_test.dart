@@ -89,6 +89,19 @@ Oh! Susanna, oh don't you cry for me''');
       expect(out, contains('{start_of_verse: Pre-chorus}'));
       expect(out, contains('{start_of_chorus}'));
     });
+
+    test('blank lines right after a section label do not close it', () {
+      expect(convert('[Chorus]\n\nC    G\nSing along'), '''
+{start_of_chorus}
+[C]Sing [G]along
+{end_of_chorus}''');
+      expect(convert('[Verse 1]\n\n\nAm\nLine one\n\nLoose'), '''
+{start_of_verse: Verse 1}
+[Am]Line one
+{end_of_verse}
+
+Loose''');
+    });
   });
 
   group('chord lines', () {
@@ -154,9 +167,7 @@ B|---1---|
 G
 Then words''');
     expect(out, '''
-{start_of_verse: Intro}
-{end_of_verse}
-{start_of_tab}
+{start_of_tab: Intro}
 e|---0---|
 B|---1---|
 {end_of_tab}

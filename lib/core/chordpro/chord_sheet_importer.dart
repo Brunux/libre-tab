@@ -33,11 +33,11 @@ abstract final class ChordSheetImporter {
     caseSensitive: false,
   );
 
-  /// A line of guitar tab: `e|--0--2--|`, `B|-1-----|`.
+  /// A tab row, optionally followed by a note after a closing bar.
+  /// Require a dash in the music, not just in the note.
   static final RegExp _tabLine = RegExp(
-    // The spaces after the string name only count if there is a name, so a
-    // long run of spaces is read once, not in every possible split.
-    r'^\s*(?:[A-Ga-g]\s*)?\|[-0-9|hpbrx/\\~ ]*$',
+    r'^\s*(?:[A-Ga-g][#b♯♭]?\s*)?\|[0-9|hpbrx/\\~ ]*-'
+    r'[-0-9|hpbrx/\\~ ]*(?:\|[ \t].*)?$',
   );
 
   static final RegExp _directiveLine = RegExp(
@@ -132,7 +132,11 @@ class _Converter {
       if (_open == 'tab') _close();
 
       if (ChordSheetImporter.isSectionLabel(line)) {
-        _startSection(line);
+        // Pasted sheets often leave space between a heading and its music.
+        while (i + 1 < lines.length && lines[i + 1].trim().isEmpty) {
+          i++;
+        }
+        _startSection(line, tab: i + 1 < lines.length && _isTab(lines[i + 1]));
         continue;
       }
 
@@ -166,8 +170,7 @@ class _Converter {
     );
   }
 
-  static bool _isTab(String line) =>
-      ChordSheetImporter._tabLine.hasMatch(line) && line.contains('-');
+  static bool _isTab(String line) => ChordSheetImporter._tabLine.hasMatch(line);
 
   static bool _isLyric(String line) =>
       line.trim().isNotEmpty &&
@@ -175,7 +178,7 @@ class _Converter {
       !ChordSheetImporter.isSectionLabel(line) &&
       !_isTab(line);
 
-  void _startSection(String line) {
+  void _startSection(String line, {required bool tab}) {
     _close();
     _sections++;
     final name = line
@@ -183,6 +186,11 @@ class _Converter {
         .replaceAll(RegExp(r'^\[|\]$'), '')
         .replaceAll(RegExp(r':$'), '')
         .trim();
+    if (tab) {
+      _out.add('{start_of_tab: $name}');
+      _open = 'tab';
+      return;
+    }
     final isChorus =
         RegExp('chorus|coro|estribillo', caseSensitive: false).hasMatch(name) &&
         !RegExp('pre', caseSensitive: false).hasMatch(name);
