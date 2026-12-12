@@ -120,9 +120,11 @@ is converted to ChordPro:
    `[Solo]`) or alone with an optional number, repeat or colon (`Verse 1:`,
    `Coro x2`, `Intro`) — become sections; chorus/coro/estribillo become
    `{start_of_chorus}`, the rest `{start_of_verse: <label>}`. Lyrics that just
-   start with such a word ("Solo tú…") stay lyrics. Tab lines (`e|--0--|`:
-   optional string name, `|`, then only `-`, digits, `|` and techniques
-   `h p b r x / \ ~`) become a `{start_of_tab}` block, however many there are.
+   start with such a word ("Solo tú…") stay lyrics. Blank lines immediately
+   after a label are skipped. If tab comes next, the label goes on the tab
+   itself (`{start_of_tab: Intro}`). Tab rows (`e|--0--|`) can have a sharp
+   or flat string name (`F#`, `Eb`) and a note separated by whitespace after
+   the closing bar (`D|--0--| *let ring`). Consecutive rows stay in one block.
 2. **Pair lines.** A chord line followed by a lyric line is merged. A chord line
    followed by a blank line, another chord line or the end of the song stays a
    chords-only line.
